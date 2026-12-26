@@ -1,0 +1,9 @@
+# Runtime dependencies. Direct versions are pinned for repeatable installs.
+fastapi==0.168.4
+pydantic==2.14.4
+uvicorn==0.58.0
+SQLAlchemy==2.0.59
+Alembic==1.20.1
+psycopg[binary]==3.3.10
+# Neo4j official Python driver: 6.4.1 supports Neo4j 5.x and Python 3.11.
+neo4j==6.4.1

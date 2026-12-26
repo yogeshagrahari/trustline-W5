@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "event_id": "10000000-0000-4000-8000-000000000003",
+  "event_type": "sbom_published",
+  "timestamp": "2026-12-23T06:00:00Z",
+  "producer": "ws4-evidence",
+  "subject": {
+    "type": "artifact",
+    "id": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "payload": {
+    "image_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "format": "CycloneDX 1.5 JSON",
+    "component_count": 4,
+    "sbom_digest": "sha256:abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd"
+  }
+}

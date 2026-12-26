@@ -1,0 +1,2 @@
+PASS: control-plane/openapi.yaml parses as YAML
+PASS: control-plane/docker-compose.yml parses as YAML

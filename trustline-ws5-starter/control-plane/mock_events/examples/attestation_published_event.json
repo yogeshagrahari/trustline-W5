@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "event_id": "10000000-0000-4000-8000-000000000004",
+  "event_type": "attestation_published",
+  "timestamp": "2026-12-23T06:00:00Z",
+  "producer": "ws4-evidence",
+  "subject": {
+    "type": "artifact",
+    "id": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "payload": {
+    "image_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "attestation_type": "slsa-provenance-v1",
+    "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+  }
+}

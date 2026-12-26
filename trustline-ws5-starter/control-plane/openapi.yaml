@@ -1,0 +1,357 @@
+openapi: 3.1.0
+info:
+  title: TrustLine Control Plane API
+  version: 1.0.0
+  description: >-
+    WS5 API contract based on TrustLine Project Workflow & Integration Guide
+    Sections 5.5, 5.6 and 5.7. Event-specific payload schemas other than the
+    common finding are intentionally left as objects until producer teams
+    provide their agreed examples.
+servers:
+  - url: http://control-plane:8000
+    description: Docker lab network
+security:
+  - BearerAuth: []
+paths:
+  /api/v1/events:
+    post:
+      tags: [events]
+      summary: Ingest one common event envelope
+      description: Returns 202 only after the event has passed validation and has been accepted.
+      operationId: ingestEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventEnvelope'
+            examples:
+              finding:
+                value:
+                  schema_version: "1.0"
+                  event_id: 8f14e45f-ea9d-4c93-b2b8-2b3d5f77a001
+                  event_type: finding
+                  timestamp: '2026-12-23T06:00:00Z'
+                  producer: ws3-pipeline
+                  subject: {type: artifact, id: 'sha256:0123456789abcdef'}
+                  payload:
+                    schema_version: "1.0"
+                    id: 8f14e45f-ea9d-4c93-b2b8-2b3d5f77a002
+                    source: trivy
+                    workstream: 3
+                    type: vulnerability
+                    severity: high
+                    title: Example vulnerable package
+                    description: Synthetic finding for local tests.
+                    component: pkg:npm/example@1.0.0
+                    artifact: 'sha256:0123456789abcdef'
+                    repo: group/vulnmart
+                    commit: '0123456789abcdef'
+                    location: {file: package.json, line: 12}
+                    cve: [CVE-2021-0000]
+                    evidence_ref: 'mock://trustline/evidence/example.json'
+                    detected_at: '2026-12-23T06:00:00Z'
+                    ground_truth_id: null
+      responses:
+        '202':
+          description: Event accepted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAccepted'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /api/v1/findings:
+    get:
+      tags: [findings]
+      summary: List findings with supported filters
+      operationId: listFindings
+      parameters:
+        - in: query
+          name: severity
+          schema: {$ref: '#/components/schemas/Severity'}
+        - in: query
+          name: artifact
+          schema: {type: string}
+        - in: query
+          name: source
+          schema: {type: string}
+      responses:
+        '200':
+          description: Findings matching the supplied filters.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FindingsResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /api/v1/artifacts/{digest}:
+    get:
+      tags: [artifacts]
+      summary: Get security information for an image digest
+      operationId: getArtifact
+      parameters:
+        - in: path
+          name: digest
+          required: true
+          schema: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: Artifact evidence, findings, decisions and workload information.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ArtifactResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {description: Artifact not found.}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /api/v1/packages/{purl}:
+    get:
+      tags: [packages]
+      summary: Get decisions and findings for a package
+      description: URL-encode reserved characters in the PURL path segment, including slashes.
+      operationId: getPackage
+      parameters:
+        - in: path
+          name: purl
+          required: true
+          schema: {type: string, minLength: 1}
+          description: Package URL (PURL).
+      responses:
+        '200':
+          description: Package information, decisions and findings.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PackageResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {description: Package not found.}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /api/v1/graph/blast-radius:
+    get:
+      tags: [graph]
+      summary: Find potentially affected builds, images and workloads
+      description: R5 endpoint backed by the Neo4j supply-chain graph. Results are derived only from relationships supported by ingested events.
+      operationId: getBlastRadius
+      parameters:
+        - in: query
+          name: component
+          required: true
+          schema: {type: string, minLength: 1, pattern: "^pkg:"}
+          description: Versioned component Package URL (purl).
+      responses:
+        '200':
+          description: Event-derived impact report for the requested package version.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ObjectResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {description: Component PURL is not a valid versioned package URL.}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /api/v1/metrics/summary:
+    get:
+      tags: [metrics]
+      summary: Get security summary metrics
+      operationId: getMetricsSummary
+      responses:
+        '200':
+          description: Counts and rates for security and validation reporting.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MetricsSummary'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /health:
+    get:
+      tags: [health]
+      summary: Check Control Plane and PostgreSQL readiness
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Control Plane is responding and the event database is ready.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status: {type: string, const: ok}
+                  service: {type: string, const: control-plane}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '503':
+          description: API token is not configured or PostgreSQL is unavailable.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, dependency]
+                properties:
+                  status: {type: string, const: unavailable}
+                  service: {type: string, const: control-plane}
+                  dependency: {type: string, const: postgres}
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: TrustLine shared API token. This is an opaque Bearer token, not a JWT requirement.
+  responses:
+    Unauthorized:
+      description: Missing or invalid Bearer token.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ServiceUnavailable:
+      description: Authentication is not configured or the PostgreSQL database is unavailable.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ValidationError:
+      description: Event does not match the common contract.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Severity:
+      type: string
+      enum: [critical, high, medium, low, info]
+    EventEnvelope:
+      type: object
+      additionalProperties: false
+      required: [schema_version, event_id, event_type, timestamp, producer, subject, payload]
+      properties:
+        schema_version: {type: string, const: '1.0'}
+        event_id:
+          type: string
+          format: uuid
+          description: UUID version 4.
+        event_type:
+          type: string
+          enum: [finding, package_decision, build_completed, sbom_published, attestation_published, artifact_signed, policy_decision, runtime_alert, response_action, attack_run]
+        timestamp:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp in UTC.
+        producer:
+          type: string
+          pattern: '^ws[1-6]-\S+$'
+        subject:
+          type: object
+          additionalProperties: false
+          required: [type, id]
+          properties:
+            type: {type: string, enum: [artifact, package, commit, build]}
+            id: {type: string, minLength: 1}
+        payload:
+          type: object
+          description: >-
+            For event_type finding, this must match CommonFinding. Other event
+            types remain object payloads until their producer teams provide
+            agreed type-specific payload schemas; preserve all supplied fields.
+    CommonFinding:
+      type: object
+      additionalProperties: false
+      required: [schema_version, id, source, workstream, type, severity, title, description, component, artifact, repo, commit, location, cve, evidence_ref, detected_at, ground_truth_id]
+      properties:
+        schema_version: {type: string, const: '1.0'}
+        id: {type: string, format: uuid, description: UUID version 4.}
+        source: {type: string, minLength: 1}
+        workstream: {type: integer, minimum: 1, maximum: 6}
+        type: {type: string, enum: [vulnerability, secret, misconfiguration, license, malicious-package, policy-violation, runtime-alert]}
+        severity: {$ref: '#/components/schemas/Severity'}
+        title: {type: string, minLength: 1}
+        description: {type: string}
+        component: {type: [string, 'null']}
+        artifact: {type: [string, 'null']}
+        repo: {type: [string, 'null']}
+        commit: {type: [string, 'null']}
+        location:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [file, line]
+              properties:
+                file: {type: [string, 'null']}
+                line: {type: [integer, 'null'], minimum: 1}
+        cve:
+          type: [array, 'null']
+          items: {type: string}
+        evidence_ref: {type: [string, 'null']}
+        detected_at:
+          type: string
+          format: date-time
+          description: ISO 8601 timestamp in UTC.
+        ground_truth_id: {type: [string, 'null']}
+    EventAccepted:
+      type: object
+      required: [status, event_id, duplicate]
+      properties:
+        status: {type: string, const: accepted}
+        event_id: {type: string, format: uuid}
+        duplicate: {type: boolean, default: false}
+    FindingsResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/CommonFinding'}
+        total: {type: integer, minimum: 0}
+    ArtifactResponse:
+      type: object
+      required: [digest, findings, evidence, policy_decisions, runtime_alerts, workloads, source_events]
+      properties:
+        digest: {type: string}
+        findings: {type: array, items: {$ref: '#/components/schemas/CommonFinding'}}
+        evidence: {$ref: '#/components/schemas/ArtifactEvidence'}
+        policy_decisions: {type: array, items: {$ref: '#/components/schemas/ObjectResponse'}}
+        runtime_alerts: {type: array, items: {$ref: '#/components/schemas/ObjectResponse'}}
+        workloads: {type: array, items: {type: string}}
+        source_events: {type: array, items: {$ref: '#/components/schemas/EventEnvelope'}}
+    ArtifactEvidence:
+      type: object
+      required: [sbom_available, signature_event_received, provenance_attestation_received, attestations, cryptographic_verification]
+      properties:
+        sbom_available: {type: boolean}
+        signature_event_received: {type: boolean}
+        provenance_attestation_received: {type: boolean}
+        attestations: {type: array, items: {$ref: '#/components/schemas/ObjectResponse'}}
+        cryptographic_verification: {type: string}
+    PackageResponse:
+      type: object
+      required: [purl, findings, decisions, source_events]
+      properties:
+        purl: {type: string}
+        findings: {type: array, items: {$ref: '#/components/schemas/CommonFinding'}}
+        decisions: {type: array, items: {$ref: '#/components/schemas/ObjectResponse'}}
+        source_events: {type: array, items: {$ref: '#/components/schemas/EventEnvelope'}}
+    MetricsSummary:
+      type: object
+      required: [total_events, events_by_type, total_findings, findings_by_severity, critical_and_high_findings, total_artifacts, verified_artifacts, verified_artifacts_note, package_decisions, runtime_alerts, policy_decisions, response_actions, attack_runs]
+      properties:
+        total_events: {type: integer, minimum: 0}
+        events_by_type:
+          type: object
+          additionalProperties: {type: integer, minimum: 0}
+        total_findings: {type: integer, minimum: 0}
+        findings_by_severity:
+          type: object
+          additionalProperties: {type: integer, minimum: 0}
+        critical_and_high_findings: {type: integer, minimum: 0}
+        total_artifacts: {type: integer, minimum: 0}
+        verified_artifacts: {type: integer, minimum: 0}
+        verified_artifacts_note: {type: string}
+        package_decisions: {type: integer, minimum: 0}
+        runtime_alerts: {type: integer, minimum: 0}
+        policy_decisions: {type: integer, minimum: 0}
+        response_actions: {type: integer, minimum: 0}
+        attack_runs: {type: integer, minimum: 0}
+    ObjectResponse:
+      type: object
+      description: Response body shape will be finalized against producer/consumer integration examples.
+      additionalProperties: true
+    Error:
+      type: object
+      description: Error body; validation errors may contain a list of field-level details.
+      additionalProperties: true

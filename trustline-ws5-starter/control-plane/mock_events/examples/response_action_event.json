@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "event_id": "10000000-0000-4000-8000-000000000008",
+  "event_type": "response_action",
+  "timestamp": "2026-12-23T06:00:00Z",
+  "producer": "ws6-kill-switch",
+  "subject": {
+    "type": "package",
+    "id": "pkg:pypi/example-lib@1.2.3"
+  },
+  "payload": {
+    "action": "quarantine_package",
+    "target_purl": "pkg:pypi/example-lib@1.2.3",
+    "status": "completed",
+    "result": "Synthetic response action recorded; no external system was contacted"
+  }
+}

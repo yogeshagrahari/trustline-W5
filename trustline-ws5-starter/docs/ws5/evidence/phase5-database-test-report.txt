@@ -1,0 +1,45 @@
+TrustLine WS5 – Phase 5 PostgreSQL Persistence Implementation Verification
+Date: 2026-12-23
+
+Scope implemented:
+- SQLAlchemy repository as the application's default event store.
+- PostgreSQL 16 connection configuration using POSTGRES_* environment variables.
+- Psycopg 3 driver pinned for container/runtime installation.
+- Normalized event, finding, vulnerability, artifact, package, commit, build,
+  package-decision, SBOM, attestation, signature, policy, runtime-alert,
+  response-action and attack-run tables.
+- UUID primary keys for event/finding IDs, foreign keys, unique constraints,
+  filter indexes, JSON source-payload preservation and UTC timestamps.
+- Alembic initial schema migration.
+- Database readiness check and generic HTTP 503 on database failure.
+- Compose startup migration step and DB-aware health check.
+
+Automated verification in the available environment:
+- Python: 3.13.5 (project target is Python 3.11; target interpreter not available here).
+- SQLAlchemy available for tests: 2.0.50 (runtime requirements pin 2.0.59).
+- Alembic available for tests: 1.18.4 (runtime requirements pin 1.20.1).
+- Database test adapter: SQLite via SQLAlchemy; PostgreSQL driver is not installed in this runtime.
+- Full test suite: 43 passed.
+- SQLite Alembic migration: upgrade head, current revision, downgrade base, upgrade head passed.
+- Alembic metadata drift check (`alembic check`): no new upgrade operations detected.
+- PostgreSQL dialect offline SQL generation: passed.
+- Docker Compose YAML parse and service/dependency checks: passed.
+- Repository persistence across new engine/session factory: passed.
+- All ten event types normalized and source payloads preserved: passed.
+- Database-backed FastAPI event, findings, artifact, package, metrics and health requests: passed against SQLite test adapter.
+- Database readiness failure response: HTTP 503 verified using a failing repository adapter.
+
+Not executed / not claimed:
+- Docker image build or Compose startup: Docker CLI is unavailable in this runtime.
+- Live PostgreSQL 16 migration or TCP persistence test: no PostgreSQL server/driver is
+  available in this runtime and package installation cannot reach the package index.
+- Python 3.11 execution: not available in this runtime.
+
+Required target-lab follow-up:
+1. Install the pinned requirements under Python 3.11.
+2. Run `docker compose --env-file .env up -d --build` from control-plane/.
+3. Confirm `alembic current` shows the initial revision.
+4. Send the ten mock events and confirm they remain after restarting control-plane.
+5. Save real Docker/PostgreSQL logs and screenshots in this evidence folder.
+
+No test is reported as a live PostgreSQL or Docker test unless it was actually run.

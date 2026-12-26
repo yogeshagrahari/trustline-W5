@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "event_id": "8f14e45f-ea9d-4c93-b2b8-2b3d5f77a001",
+  "event_type": "finding",
+  "timestamp": "2026-12-23T06:00:00Z",
+  "producer": "ws3-pipeline",
+  "subject": {
+    "type": "artifact",
+    "id": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "payload": {
+    "schema_version": "1.0",
+    "id": "8f14e45f-ea9d-4c93-b2b8-2b3d5f77a002",
+    "source": "trivy",
+    "workstream": 3,
+    "type": "vulnerability",
+    "severity": "high",
+    "title": "Example vulnerable package",
+    "description": "Harmless synthetic finding used for local integration testing.",
+    "component": "pkg:npm/example@1.0.0",
+    "artifact": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "repo": "group/vulnmart",
+    "commit": "0123456789abcdef",
+    "location": {
+      "file": "package.json",
+      "line": 12
+    },
+    "cve": ["CVE-2099-0000"],
+    "evidence_ref": "mock://trustline/evidence/example-finding.json",
+    "detected_at": "2026-12-23T06:00:00Z",
+    "ground_truth_id": null
+  }
+}

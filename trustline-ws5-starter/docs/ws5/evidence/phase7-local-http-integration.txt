@@ -1,0 +1,29 @@
+TrustLine WS5 Phase 7 local HTTP integration
+Temporary SQLite database created using Alembic upgrade head.
+Uvicorn API process started with default runtime repository selection.
+
+Validated 10 valid fixtures covering 10 event types.
+Confirmed invalid fixture is rejected by the local Pydantic contract model.
+PASS pass=1 event_type=finding http=202 expected=202
+PASS pass=1 event_type=package_decision http=202 expected=202
+PASS pass=1 event_type=build_completed http=202 expected=202
+PASS pass=1 event_type=sbom_published http=202 expected=202
+PASS pass=1 event_type=attestation_published http=202 expected=202
+PASS pass=1 event_type=artifact_signed http=202 expected=202
+PASS pass=1 event_type=policy_decision http=202 expected=202
+PASS pass=1 event_type=runtime_alert http=202 expected=202
+PASS pass=1 event_type=response_action http=202 expected=202
+PASS pass=1 event_type=attack_run http=202 expected=202
+PASS event_type=finding_invalid http=422 expected=422
+HTTP checks: 11 passed, 0 failed.
+
+{
+  "health": "200",
+  "events_ingested": 10,
+  "findings_total": 1,
+  "artifact_lookup": "200",
+  "package_lookup": "200"
+}
+
+Health response:
+{"status":"ok","service":"control-plane"}

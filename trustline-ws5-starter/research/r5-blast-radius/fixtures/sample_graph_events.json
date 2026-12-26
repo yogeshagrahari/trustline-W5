@@ -1,0 +1,67 @@
+[
+  {
+    "schema_version": "1.0",
+    "event_id": "20000000-0000-4000-8000-000000000001",
+    "event_type": "build_completed",
+    "timestamp": "2026-12-23T06:00:00Z",
+    "producer": "ws3-pipeline",
+    "subject": {"type": "build", "id": "r5-sample-build-001"},
+    "payload": {
+      "commit": "r5sample0123456789abcdef0123456789abcdef0123",
+      "run_id": "r5-sample-run-001",
+      "stage_timings_seconds": {"secrets_scan": 2, "sast": 4, "sca": 3, "build": 9},
+      "gate_result": "pass",
+      "image_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "event_id": "20000000-0000-4000-8000-000000000002",
+    "event_type": "finding",
+    "timestamp": "2026-12-23T06:01:00Z",
+    "producer": "ws3-pipeline",
+    "subject": {
+      "type": "artifact",
+      "id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "payload": {
+      "schema_version": "1.0",
+      "id": "20000000-0000-4000-8000-000000000012",
+      "source": "trivy",
+      "workstream": 3,
+      "type": "vulnerability",
+      "severity": "high",
+      "title": "Synthetic vulnerable package version",
+      "description": "Harmless R5 fixture that links a package URL to an image digest.",
+      "component": "pkg:pypi/urllib3@2.0.0",
+      "artifact": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "repo": "group05/trustline-vulnmart",
+      "commit": "r5sample0123456789abcdef0123456789abcdef0123",
+      "location": null,
+      "cve": null,
+      "evidence_ref": "mock://trustline/r5/sample-finding",
+      "detected_at": "2026-12-23T06:01:00Z",
+      "ground_truth_id": null
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "event_id": "20000000-0000-4000-8000-000000000003",
+    "event_type": "runtime_alert",
+    "timestamp": "2026-12-23T06:02:00Z",
+    "producer": "ws6-runtime",
+    "subject": {
+      "type": "artifact",
+      "id": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "payload": {
+      "artifact": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "workload": "r5-sample-vulnmart-api",
+      "severity": "high",
+      "title": "Synthetic runtime observation",
+      "source": "falco-fixture",
+      "detected_at": "2026-12-23T06:02:00Z",
+      "ground_truth_id": null
+    }
+  }
+]

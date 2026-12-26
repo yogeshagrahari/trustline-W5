@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "event_id": "10000000-0000-4000-8000-000000000009",
+  "event_type": "attack_run",
+  "timestamp": "2026-12-23T06:00:00Z",
+  "producer": "ws6-attack-lab",
+  "subject": {
+    "type": "build",
+    "id": "mock-attack-run-0001"
+  },
+  "payload": {
+    "attack_id": "mock-attack-001",
+    "name": "synthetic_dependency_confusion",
+    "status": "completed",
+    "outcome": "blocked",
+    "ground_truth_id": null
+  }
+}

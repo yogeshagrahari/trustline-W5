@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "event_id": "10000000-0000-4000-8000-000000000007",
+  "event_type": "runtime_alert",
+  "timestamp": "2026-12-23T06:00:00Z",
+  "producer": "ws6-runtime",
+  "subject": {
+    "type": "artifact",
+    "id": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "payload": {
+    "alert_id": "mock-runtime-alert-0001",
+    "severity": "high",
+    "title": "Synthetic unexpected process activity",
+    "description": "Harmless runtime-alert fixture for local testing",
+    "workload": "vulnmart-api",
+    "ground_truth_id": null
+  }
+}

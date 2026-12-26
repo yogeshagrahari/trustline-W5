@@ -1,0 +1,4 @@
+OpenAPI YAML valid; expected endpoint count=7; actual path count=7
+Compose YAML valid; services=['control-plane', 'postgres']; PostgreSQL image=postgres:16
+API container static hardening checks: read-only, cap_drop ALL, no-new-privileges, pids_limit=128
+Dockerfile base: python:3.11-slim; runtime USER 10001:10001

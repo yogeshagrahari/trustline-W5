@@ -1,0 +1,26 @@
+TrustLine WS5 Phase 7 integration audit
+
+Scope: production event-store wiring, database readiness, safe database errors,
+mock-event-to-API-to-database-to-query integration.
+
+Initial audit findings:
+1. app.main installed InMemoryEventStore unconditionally. This prevented the
+   lazy SQLAlchemy/PostgreSQL dependency from being used by normal runtime.
+2. /health returned HTTP 200 without checking database readiness.
+3. DatabaseUnavailableError had no global sanitized HTTP 503 handler.
+4. Two existing Phase 5 tests covering the expected readiness/error handling
+   failed before the Phase 7 fixes.
+
+Corrections:
+1. Removed the default in-memory store from app.main. Runtime now lazily creates
+   SQLAlchemyEventStore via get_event_store(); tests explicitly inject isolated
+   stores.
+2. /health now checks the configured repository and returns 503 when the
+   database is not ready.
+3. DatabaseUnavailableError now maps to a generic HTTP 503 response without
+   exposing connection details.
+4. Added a runtime-default integration test proving that the application uses
+   SQLAlchemyEventStore rather than InMemoryEventStore.
+
+See this report for the executed test result after the fixes. PostgreSQL 16 and
+Docker results are deliberately not claimed in this environment.

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "event_id": "10000000-0000-4000-8000-000000000001",
+  "event_type": "package_decision",
+  "timestamp": "2026-12-23T06:00:00Z",
+  "producer": "ws2-depfw",
+  "subject": {
+    "type": "package",
+    "id": "pkg:pypi/example-lib@1.2.3"
+  },
+  "payload": {
+    "purl": "pkg:pypi/example-lib@1.2.3",
+    "decision": "quarantine",
+    "reason": "Synthetic suspicious package characteristics",
+    "rule": "mock-cooldown-rule"
+  }
+}

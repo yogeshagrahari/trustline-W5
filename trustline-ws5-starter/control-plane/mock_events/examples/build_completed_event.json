@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "event_id": "10000000-0000-4000-8000-000000000002",
+  "event_type": "build_completed",
+  "timestamp": "2026-12-23T06:00:00Z",
+  "producer": "ws3-pipeline",
+  "subject": {
+    "type": "build",
+    "id": "mock-build-0001"
+  },
+  "payload": {
+    "commit": "0123456789abcdef",
+    "run_id": "mock-pipeline-0001",
+    "stage_timings_seconds": {
+      "secrets_scan": 2,
+      "sast": 5,
+      "sca": 3,
+      "build": 12
+    },
+    "gate_result": "pass",
+    "image_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  }
+}
