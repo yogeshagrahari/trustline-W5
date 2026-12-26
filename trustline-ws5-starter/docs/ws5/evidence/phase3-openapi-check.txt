@@ -1,3 +1,0 @@
-OpenAPI version: 3.1.0
-Paths declared: 7
-POST /api/v1/events declared: True

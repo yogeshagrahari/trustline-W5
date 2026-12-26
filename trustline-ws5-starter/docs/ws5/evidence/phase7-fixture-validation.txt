@@ -1,3 +1,0 @@
-Validated 10 valid fixtures covering 10 event types.
-Confirmed invalid fixture is rejected by the local Pydantic contract model.
-Validation-only mode: no HTTP requests were sent.

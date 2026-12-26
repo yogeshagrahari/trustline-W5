@@ -1,5 +1,0 @@
-$ alembic current
-FAILED: No 'script_location' key found in configuration.
-
-$ alembic check
-FAILED: No 'script_location' key found in configuration.
